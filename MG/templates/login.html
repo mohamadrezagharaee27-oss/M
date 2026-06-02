@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>MG Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="login">
+
+    <h1>MG Messenger</h1>
+
+    <form action="/login" method="POST">
+
+        <input name="username" placeholder="نام کاربری">
+
+        <button>ورود</button>
+
+    </form>
+
+</div>
+
+<script>
+if(localStorage.getItem("mg")){
+    window.location.href="/chat";
+}
+
+document.querySelector("form").onsubmit = () => {
+    localStorage.setItem("mg",
+        document.querySelector("input").value
+    );
+};
+</script>
+
+</body>
+</html>

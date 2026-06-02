@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>MG Chat</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="users">
+<h3>کاربران</h3>
+<div id="users"></div>
+</div>
+
+<div class="chat">
+
+<div id="messages"></div>
+
+<div class="send">
+<input id="msg">
+<button onclick="send()">ارسال</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+const socket = io();
+const user = "{{ username }}";
+let room = "global";
+
+socket.emit("join",{room});
+
+function send(){
+    let t = msg.value;
+    if(!t) return;
+
+    socket.emit("send_message",{user,text:t,room});
+    msg.value="";
+}
+
+function add(m){
+    let d = document.createElement("div");
+    d.innerHTML = `<b>${m.user}</b>: ${m.text} - ${m.time}`;
+    messages.appendChild(d);
+}
+
+socket.on("receive_message",add);
+
+async function load(){
+    let r = await fetch("/history/"+room);
+    let d = await r.json();
+    messages.innerHTML="";
+    d.forEach(add);
+}
+
+load();
+
+async function loadUsers(){
+    let r = await fetch("/users");
+    let d = await r.json();
+
+    users.innerHTML="";
+
+    d.forEach(u=>{
+        let div = document.createElement("div");
+        div.innerText = u;
+
+        div.onclick = () => {
+            room = [user,u].sort().join("_");
+            socket.emit("join",{room});
+            load();
+        };
+
+        users.appendChild(div);
+    });
+}
+
+setInterval(loadUsers,3000);
+loadUsers();
+</script>
+
+</body>
+</html>
